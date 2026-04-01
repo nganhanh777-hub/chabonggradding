@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Graduation Invitation</title>
+    <style>
+        @font-face {
+            font-family: 'AirbnbScript';
+            src: url('Airbnb-Plus-Script-App-Regular.ttf') format('truetype');
+        }
+
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #0a1f0f; }
+        #container { position: relative; width: 100vw; height: 100vh; }
+
+        .layer-img {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; opacity: 0; pointer-events: none;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        .base-bg { opacity: 1 !important; z-index: 1; }
+        .visible { opacity: 1 !important; pointer-events: auto !important; }
+        
+        /* Hiệu ứng hiện lên chậm cho các lớp kết thúc */
+        .visible-slow { opacity: 1 !important; pointer-events: auto !important; transition: opacity 2.5s ease-in-out !important; }
+
+        #user-name-display {
+            position: absolute; z-index: 150;
+            font-family: 'AirbnbScript', Arial, sans-serif;
+            color: #e9eba8; opacity: 0; white-space: nowrap; pointer-events: none;
+            transition: opacity 0.8s ease-in; 
+            top: 71.1%; left: 41.5%; font-size: 3.2rem;
+        }
+
+        /* 4 ẢNH BÌA */
+        .cover-img { 
+            z-index: 100; opacity: 1; cursor: pointer; 
+            transition: transform 4s cubic-bezier(0.19, 1, 0.22, 1), opacity 3s ease-out; 
+            pointer-events: auto; 
+        }
+        
+        .slide-1 { transform: translate(-120%, -120%) rotate(-5deg); opacity: 0 !important; }
+        .slide-2 { transform: translate(120%, 120%) rotate(5deg); opacity: 0 !important; }
+        .slide-3 { transform: translate(-120%, 120%) rotate(-5deg); opacity: 0 !important; }
+        .slide-4 { transform: translate(120%, -120%) rotate(5deg); opacity: 0 !important; }
+
+        /* ĐỊNH NGHĨA NHẤP NHÁY BẰNG CSS THUẦN - ĐẢM BẢO CHẠY TRÊN WEB */
+        @keyframes blink-web {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.1; }
+        }
+
+        .blink-now {
+            animation: blink-web 1.2s infinite ease-in-out !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            cursor: pointer !important;
+        }
+
+        #tap-instruction {
+            position: absolute; bottom: 35px; width: 100%; text-align: center;
+            color: #f1f3a0; font-family: sans-serif; font-size: 1.1rem; 
+            font-weight: 800; letter-spacing: 2px; z-index: 110;
+            opacity: 0; transition: opacity 1s; pointer-events: none;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        #name-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: #0a1f0f; z-index: 1000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: #e9eba8; font-family: sans-serif; transition: opacity 0.8s;
+        }
+        #name-overlay h1 { font-weight: bold; font-size: 2rem; margin-bottom: 25px; text-align: center; text-transform: uppercase; }
+        #name-input { padding: 15px; font-size: 1.1rem; margin-bottom: 20px; border-radius: 10px; border: 1px solid #e9eba8; width: 320px; text-align: center; background: transparent; color: white; outline: none; }
+        #btn-start { padding: 12px 45px; font-size: 1.2rem; cursor: pointer; border-radius: 35px; border: none; background: #e9eba8; color: #0a1f0f; font-weight: bold; }
+
+        @media (max-width: 768px) {
+            .desktop { display: none !important; }
+            #user-name-display { top: 70%; left: 58%; transform: translateX(-50%); font-size: 1.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+<audio id="myAudio" loop><source src="music.mp3" type="audio/mpeg"></audio>
+
+<div id="name-overlay">
+    <h1>ACCIDENTALLY, THIS EXISTS</h1>
+    <input type="text" id="name-input" placeholder="Your FULL name">
+    <button id="btn-start" onclick="startInvitation()">less gâu !!!!</button>
+</div>
+
+<div id="container">
+    <div id="tap-instruction">TAP THE IMAGE TO CONTINUE</div>
+
+    <img src="img5.png" class="layer-img base-bg">
+    <img src="img6.png" id="img6" class="layer-img" style="z-index:10">
+    <div id="user-name-display"></div>
+    <img src="img61.png" id="img61" class="layer-img" style="z-index:20">
+    
+    <img src="img7.png" id="img7" class="layer-img" onclick="handleImg7Click()" style="z-index:200">
+    
+    <img src="img62.png" id="img62" class="layer-img" style="z-index:30">
+    <img src="img8.png" id="img8" class="layer-img" style="z-index:31">
+
+    <img src="img4.png" id="c4" class="layer-img cover-img" style="z-index: 101" onclick="dismiss(4)">
+    <img src="img3.png" id="c3" class="layer-img cover-img" style="z-index: 102" onclick="dismiss(3)">
+    <img src="img2.png" id="c2" class="layer-img cover-img" style="z-index: 103" onclick="dismiss(2)">
+    <img src="img1.png" id="c1" class="layer-img cover-img" style="z-index: 104" onclick="dismiss(1)">
+</div>
+
+<script>
+    let clickCount = 0;
+    function startInvitation() {
+        const name = document.getElementById('name-input').value;
+        if(!name.trim()) return alert("Nhập tên nhé!");
+        document.getElementById('myAudio').play().catch(e => console.log(e));
+        document.getElementById('user-name-display').innerText = name;
+        document.getElementById('name-overlay').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('name-overlay').style.display = 'none';
+            document.getElementById('tap-instruction').style.opacity = '1';
+        }, 800);
+    }
+
+    function dismiss(n) {
+        if (n !== clickCount + 1) return;
+        document.getElementById('c'+n).classList.add('slide-'+n);
+        clickCount++;
+        if(clickCount >= 4) {
+            document.getElementById('tap-instruction').style.opacity = '0';
+            setTimeout(revealPhase2, 500); 
+        }
+    }
+
+    function revealPhase2() {
+        document.getElementById('img6').classList.add('visible');
+        document.getElementById('img61').classList.add('visible');
+        document.getElementById('user-name-display').style.opacity = '1';
+        
+        setTimeout(() => {
+            const i7 = document.getElementById('img7');
+            if(i7) { 
+                // Sử dụng class CSS thay vì can thiệp JS trực tiếp vào style
+                i7.classList.add('blink-now'); 
+            }
+        }, 1500);
+    }
+
+    function handleImg7Click() {
+        const i7 = document.getElementById('img7');
+        const i61 = document.getElementById('img61');
+        
+        if(i61) { i61.style.display = 'none'; }
+        if(i7) { i7.style.display = 'none'; }
+        
+        setTimeout(() => { 
+            document.getElementById('img62').classList.add('visible-slow'); 
+            document.getElementById('img8').classList.add('visible-slow'); 
+        }, 100);
+    }
+</script>
+</body>
+</html>
